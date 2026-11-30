@@ -1,15 +1,15 @@
 {
   "version": "2.0.0",
   "tasks": [
-    // powerplatform/PowerPlatformCustomDelegation
+    // powerplatform
     {
-      "label": "PowerPlatformCustomDelegation | Package Solution (Unmanaged)",
+      "label": "Package Power Platform Solution",
       "type": "process",
       "command": "dotnet",
       "args": [
         "build",
-        "powerplatform/PowerPlatformCustomDelegation",
-        "--configuration:Debug",
+        "powerplatform${/}${input:PowerPlatformSolutionUniqueName}",
+        "--configuration:${input:DotnetBuildConfiguration}",
         "--property:GenerateFullPaths=true",
         "--consoleloggerparameters:NoSummary"
       ],
@@ -27,9 +27,9 @@
       ]
     },
     {
-      "label": "PowerPlatformCustomDelegation | Push to Power Platform (Unmanaged)",
+      "label": "Push Power Platform Solution to current environment",
       "dependsOn": [
-        "PowerPlatformCustomDelegation | Package Solution (Unmanaged)"
+        "Package Power Platform Solution"
       ],
       "type": "process",
       "command": "dotnet",
@@ -42,11 +42,9 @@
         "import",
         "--async",
         "--activate-plugins",
-        "--force-overwrite",
         "--path",
-        "bin/PowerPlatformCustomDelegation/Debug/PowerPlatformCustomDelegation.zip"
+        "bin${/}${input:PowerPlatformSolutionUniqueName}${/}${input:DotnetBuildConfiguration}${/}${input:PowerPlatformSolutionUniqueName}.zip"
       ],
-      "group": "build",
       "presentation": {
         "echo": true,
         "reveal": "always",
@@ -58,9 +56,9 @@
       "problemMatcher": []
     },
     {
-      "label": "PowerPlatformCustomDelegation | Push and Publish to Power Platform (Unmanaged)",
+      "label": "Upgrade Power Platform Solution to current environment",
       "dependsOn": [
-        "PowerPlatformCustomDelegation | Package Solution (Unmanaged)"
+        "Package Power Platform Solution"
       ],
       "type": "process",
       "command": "dotnet",
@@ -73,12 +71,10 @@
         "import",
         "--async",
         "--activate-plugins",
-        "--force-overwrite",
-        "--publish-changes",
+        "--stage-and-upgrade",
         "--path",
-        "bin/PowerPlatformCustomDelegation/Debug/PowerPlatformCustomDelegation.zip"
+        "bin${/}${input:PowerPlatformSolutionUniqueName}${/}${input:DotnetBuildConfiguration}${/}${input:PowerPlatformSolutionUniqueName}.zip"
       ],
-      "group": "build",
       "presentation": {
         "echo": true,
         "reveal": "always",
@@ -90,7 +86,30 @@
       "problemMatcher": []
     },
     {
-      "label": "PowerPlatformCustomDelegation | Pull from Power Platform (Unmanaged)",
+      "label": "Publish Power Platform customizations in current environment",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "tool",
+        "run",
+        "pac",
+        "--",
+        "solution",
+        "publish",
+        "--async",
+      ],
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "dedicated",
+        "showReuseMessage": true,
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Pull Power Platform Solution from current environment",
       "type": "process",
       "command": "dotnet",
       "args": [
@@ -102,467 +121,10 @@
         "sync",
         "--async",
         "--packagetype",
-        "Unmanaged",
+        "${input:PowerPlatformSolutionPackageType}",
         "--solution-folder",
-        "powerplatform/PowerPlatformCustomDelegation/src"
+        "powerplatform${/}${input:PowerPlatformSolutionUniqueName}${/}src"
       ],
-      "group": "build",
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "focus": false,
-        "panel": "dedicated",
-        "showReuseMessage": true,
-        "clear": true
-      },
-      "problemMatcher": []
-    },
-    {
-      "label": "PowerPlatformCustomDelegation | Package Solution (Managed)",
-      "type": "process",
-      "command": "dotnet",
-      "args": [
-        "build",
-        "powerplatform/PowerPlatformCustomDelegation",
-        "--configuration:Release",
-        "--property:GenerateFullPaths=true",
-        "--consoleloggerparameters:NoSummary"
-      ],
-      "group": "build",
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "focus": false,
-        "panel": "dedicated",
-        "showReuseMessage": true,
-        "clear": true
-      },
-      "problemMatcher": [
-        "$msCompile"
-      ]
-    },
-    {
-      "label": "PowerPlatformCustomDelegation | Push to Power Platform (Managed)",
-      "dependsOn": [
-        "PowerPlatformCustomDelegation | Package Solution (Managed)"
-      ],
-      "type": "process",
-      "command": "dotnet",
-      "args": [
-        "tool",
-        "run",
-        "pac",
-        "--",
-        "solution",
-        "import",
-        "--async",
-        "--activate-plugins",
-        "--force-overwrite",
-        "--path",
-        "bin/PowerPlatformCustomDelegation/Release/PowerPlatformCustomDelegation.zip"
-      ],
-      "group": "build",
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "focus": false,
-        "panel": "dedicated",
-        "showReuseMessage": true,
-        "clear": true
-      },
-      "problemMatcher": []
-    },
-    {
-      "label": "PowerPlatformCustomDelegation | Push and Publish to Power Platform (Managed)",
-      "dependsOn": [
-        "PowerPlatformCustomDelegation | Package Solution (Managed)"
-      ],
-      "type": "process",
-      "command": "dotnet",
-      "args": [
-        "tool",
-        "run",
-        "pac",
-        "--",
-        "solution",
-        "import",
-        "--async",
-        "--activate-plugins",
-        "--force-overwrite",
-        "--publish-changes",
-        "--path",
-        "bin/PowerPlatformCustomDelegation/Release/PowerPlatformCustomDelegation.zip"
-      ],
-      "group": "build",
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "focus": false,
-        "panel": "dedicated",
-        "showReuseMessage": true,
-        "clear": true
-      },
-      "problemMatcher": []
-    },
-    {
-      "label": "PowerPlatformCustomDelegation | Upgrade to Power Platform (Managed)",
-      "dependsOn": [
-        "PowerPlatformCustomDelegation | Push to Power Platform (Managed)"
-      ],
-      "type": "process",
-      "command": "dotnet",
-      "args": [
-        "tool",
-        "run",
-        "pac",
-        "--",
-        "solution",
-        "import",
-        "--async",
-        "--activate-plugins",
-        "--force-overwrite",
-        "--stage-and-upgrade",
-        "--publish-changes",
-        "--path",
-        "bin/PowerPlatformCustomDelegation/Release/PowerPlatformCustomDelegation.zip"
-      ],
-      "group": "build",
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "focus": false,
-        "panel": "dedicated",
-        "showReuseMessage": true,
-        "clear": true
-      },
-      "problemMatcher": []
-    },
-    // powerplatform/PowerPlatformCustomDelegationBase
-    {
-      "label": "PowerPlatformCustomDelegationBase | Package Solution (Unmanaged)",
-      "type": "process",
-      "command": "dotnet",
-      "args": [
-        "build",
-        "powerplatform/PowerPlatformCustomDelegationBase",
-        "--configuration:Debug",
-        "--property:GenerateFullPaths=true",
-        "--consoleloggerparameters:NoSummary"
-      ],
-      "group": "build",
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "focus": false,
-        "panel": "dedicated",
-        "showReuseMessage": true,
-        "clear": true
-      },
-      "problemMatcher": [
-        "$msCompile"
-      ]
-    },
-    {
-      "label": "PowerPlatformCustomDelegationBase | Push to Power Platform (Unmanaged)",
-      "dependsOn": [
-        "PowerPlatformCustomDelegationBase | Package Solution (Unmanaged)"
-      ],
-      "type": "process",
-      "command": "dotnet",
-      "args": [
-        "tool",
-        "run",
-        "pac",
-        "--",
-        "solution",
-        "import",
-        "--async",
-        "--force-overwrite",
-        "--path",
-        "bin/PowerPlatformCustomDelegationBase/Debug/PowerPlatformCustomDelegationBase.zip"
-      ],
-      "group": "build",
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "focus": false,
-        "panel": "dedicated",
-        "showReuseMessage": true,
-        "clear": true
-      },
-      "problemMatcher": []
-    },
-    {
-      "label": "PowerPlatformCustomDelegationBase | Pull from Power Platform (Unmanaged)",
-      "type": "process",
-      "command": "dotnet",
-      "args": [
-        "tool",
-        "run",
-        "pac",
-        "--",
-        "solution",
-        "sync",
-        "--async",
-        "--packagetype",
-        "Unmanaged",
-        "--solution-folder",
-        "powerplatform/PowerPlatformCustomDelegationBase/src"
-      ],
-      "group": "build",
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "focus": false,
-        "panel": "dedicated",
-        "showReuseMessage": true,
-        "clear": true
-      },
-      "problemMatcher": []
-    },
-    {
-      "label": "PowerPlatformCustomDelegationBase | Package Solution (Managed)",
-      "type": "process",
-      "command": "dotnet",
-      "args": [
-        "build",
-        "powerplatform/PowerPlatformCustomDelegationBase",
-        "--configuration:Release",
-        "--property:GenerateFullPaths=true",
-        "--consoleloggerparameters:NoSummary"
-      ],
-      "group": "build",
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "focus": false,
-        "panel": "dedicated",
-        "showReuseMessage": true,
-        "clear": true
-      },
-      "problemMatcher": [
-        "$msCompile"
-      ]
-    },
-    {
-      "label": "PowerPlatformCustomDelegationBase | Push to Power Platform (Managed)",
-      "dependsOn": [
-        "PowerPlatformCustomDelegationBase | Package Solution (Managed)"
-      ],
-      "type": "process",
-      "command": "dotnet",
-      "args": [
-        "tool",
-        "run",
-        "pac",
-        "--",
-        "solution",
-        "import",
-        "--async",
-        "--force-overwrite",
-        "--path",
-        "bin/PowerPlatformCustomDelegationBase/Release/PowerPlatformCustomDelegationBase.zip"
-      ],
-      "group": "build",
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "focus": false,
-        "panel": "dedicated",
-        "showReuseMessage": true,
-        "clear": true
-      },
-      "problemMatcher": []
-    },
-    {
-      "label": "PowerPlatformCustomDelegationBase | Upgrade to Power Platform (Managed)",
-      "dependsOn": [
-        "PowerPlatformCustomDelegationBase | Push to Power Platform (Managed)"
-      ],
-      "type": "process",
-      "command": "dotnet",
-      "args": [
-        "tool",
-        "run",
-        "pac",
-        "--",
-        "solution",
-        "import",
-        "--async",
-        "--force-overwrite",
-        "--stage-and-upgrade",
-        "--path",
-        "bin/PowerPlatformCustomDelegationBase/Release/PowerPlatformCustomDelegationBase.zip"
-      ],
-      "group": "build",
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "focus": false,
-        "panel": "dedicated",
-        "showReuseMessage": true,
-        "clear": true
-      },
-      "problemMatcher": []
-    },
-    // powerplatform/PowerPlatformCustomDelegationPlugins
-    {
-      "label": "PowerPlatformCustomDelegationPlugins | Package Solution (Unmanaged)",
-      "type": "process",
-      "command": "dotnet",
-      "args": [
-        "build",
-        "powerplatform/PowerPlatformCustomDelegationPlugins",
-        "--configuration:Debug",
-        "--property:GenerateFullPaths=true",
-        "--consoleloggerparameters:NoSummary"
-      ],
-      "group": "build",
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "focus": false,
-        "panel": "dedicated",
-        "showReuseMessage": true,
-        "clear": true
-      },
-      "problemMatcher": [
-        "$msCompile"
-      ]
-    },
-    {
-      "label": "PowerPlatformCustomDelegationPlugins | Push to Power Platform (Unmanaged)",
-      "dependsOn": [
-        "PowerPlatformCustomDelegationPlugins | Package Solution (Unmanaged)"
-      ],
-      "type": "process",
-      "command": "dotnet",
-      "args": [
-        "tool",
-        "run",
-        "pac",
-        "--",
-        "solution",
-        "import",
-        "--async",
-        "--force-overwrite",
-        "--path",
-        "bin/PowerPlatformCustomDelegationPlugins/Debug/PowerPlatformCustomDelegationPlugins.zip"
-      ],
-      "group": "build",
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "focus": false,
-        "panel": "dedicated",
-        "showReuseMessage": true,
-        "clear": true
-      },
-      "problemMatcher": []
-    },
-    {
-      "label": "PowerPlatformCustomDelegationPlugins | Pull from Power Platform (Unmanaged)",
-      "type": "process",
-      "command": "dotnet",
-      "args": [
-        "tool",
-        "run",
-        "pac",
-        "--",
-        "solution",
-        "sync",
-        "--async",
-        "--packagetype",
-        "Unmanaged",
-        "--solution-folder",
-        "powerplatform/PowerPlatformCustomDelegationPlugins/src"
-      ],
-      "group": "build",
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "focus": false,
-        "panel": "dedicated",
-        "showReuseMessage": true,
-        "clear": true
-      },
-      "problemMatcher": []
-    },
-    {
-      "label": "PowerPlatformCustomDelegationPlugins | Package Solution (Managed)",
-      "type": "process",
-      "command": "dotnet",
-      "args": [
-        "build",
-        "powerplatform/PowerPlatformCustomDelegationPlugins",
-        "--configuration:Release",
-        "--property:GenerateFullPaths=true",
-        "--consoleloggerparameters:NoSummary"
-      ],
-      "group": "build",
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "focus": false,
-        "panel": "dedicated",
-        "showReuseMessage": true,
-        "clear": true
-      },
-      "problemMatcher": [
-        "$msCompile"
-      ]
-    },
-    {
-      "label": "PowerPlatformCustomDelegationPlugins | Push to Power Platform (Managed)",
-      "dependsOn": [
-        "PowerPlatformCustomDelegationPlugins | Package Solution (Managed)"
-      ],
-      "type": "process",
-      "command": "dotnet",
-      "args": [
-        "tool",
-        "run",
-        "pac",
-        "--",
-        "solution",
-        "import",
-        "--async",
-        "--force-overwrite",
-        "--path",
-        "bin/PowerPlatformCustomDelegationPlugins/Release/PowerPlatformCustomDelegationPlugins.zip"
-      ],
-      "group": "build",
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "focus": false,
-        "panel": "dedicated",
-        "showReuseMessage": true,
-        "clear": true
-      },
-      "problemMatcher": []
-    },
-    {
-      "label": "PowerPlatformCustomDelegationPlugins | Upgrade to Power Platform (Managed)",
-      "dependsOn": [
-        "PowerPlatformCustomDelegationPlugins | Push to Power Platform (Managed)"
-      ],
-      "type": "process",
-      "command": "dotnet",
-      "args": [
-        "tool",
-        "run",
-        "pac",
-        "--",
-        "solution",
-        "import",
-        "--async",
-        "--force-overwrite",
-        "--stage-and-upgrade",
-        "--path",
-        "bin/PowerPlatformCustomDelegationPlugins/Release/PowerPlatformCustomDelegationPlugins.zip"
-      ],
-      "group": "build",
       "presentation": {
         "echo": true,
         "reveal": "always",
@@ -574,15 +136,15 @@
       "problemMatcher": []
     },
 
-    // powerplatform-test/PowerPlatformCustomDelegationTest
+    // powerplatform-test
     {
-      "label": "PowerPlatformCustomDelegationTest | Package Solution (Unmanaged)",
+      "label": "Package Power Platform Test Solution",
       "type": "process",
       "command": "dotnet",
       "args": [
         "build",
-        "powerplatform-test/PowerPlatformCustomDelegationTest",
-        "--configuration:Debug",
+        "powerplatform-test${/}${input:PowerPlatformTestSolutionUniqueName}",
+        "--configuration:${input:DotnetBuildConfiguration}",
         "--property:GenerateFullPaths=true",
         "--consoleloggerparameters:NoSummary"
       ],
@@ -600,9 +162,9 @@
       ]
     },
     {
-      "label": "PowerPlatformCustomDelegationTest | Push to Power Platform (Unmanaged)",
+      "label": "Push Power Platform Test Solution to current environment",
       "dependsOn": [
-        "PowerPlatformCustomDelegationTest | Package Solution (Unmanaged)"
+        "Package Power Platform Test Solution"
       ],
       "type": "process",
       "command": "dotnet",
@@ -615,11 +177,9 @@
         "import",
         "--async",
         "--activate-plugins",
-        "--force-overwrite",
         "--path",
-        "bin/PowerPlatformCustomDelegationTest/Debug/PowerPlatformCustomDelegationTest.zip"
+        "bin${/}${input:PowerPlatformTestSolutionUniqueName}${/}${input:DotnetBuildConfiguration}${/}${input:PowerPlatformTestSolutionUniqueName}.zip"
       ],
-      "group": "build",
       "presentation": {
         "echo": true,
         "reveal": "always",
@@ -631,7 +191,37 @@
       "problemMatcher": []
     },
     {
-      "label": "PowerPlatformCustomDelegationTest | Pull from Power Platform (Unmanaged)",
+      "label": "Upgrade Power Platform Test Solution to current environment",
+      "dependsOn": [
+        "Package Power Platform Test Solution"
+      ],
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "tool",
+        "run",
+        "pac",
+        "--",
+        "solution",
+        "import",
+        "--async",
+        "--activate-plugins",
+        "--stage-and-upgrade",
+        "--path",
+        "bin${/}${input:PowerPlatformTestSolutionUniqueName}${/}${input:DotnetBuildConfiguration}${/}${input:PowerPlatformTestSolutionUniqueName}.zip"
+      ],
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "dedicated",
+        "showReuseMessage": true,
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Pull Power Platform Test Solution from current environment",
       "type": "process",
       "command": "dotnet",
       "args": [
@@ -643,11 +233,10 @@
         "sync",
         "--async",
         "--packagetype",
-        "Unmanaged",
+        "${input:PowerPlatformSolutionPackageType}",
         "--solution-folder",
-        "powerplatform-test/PowerPlatformCustomDelegationTest/src"
+        "powerplatform-test${/}${input:PowerPlatformTestSolutionUniqueName}${/}src"
       ],
-      "group": "build",
       "presentation": {
         "echo": true,
         "reveal": "always",
@@ -692,6 +281,47 @@
       "problemMatcher": [
         "$msCompile"
       ]
+    }
+  ],
+  "inputs": [
+    {
+      "type": "pickString",
+      "id": "DotnetBuildConfiguration",
+      "description": "Build Configuration",
+      "options": [
+        "Debug",
+        "Release",
+      ],
+      "default": "Debug"
+    },
+    {
+      "type": "pickString",
+      "id": "PowerPlatformSolutionPackageType",
+      "description": "Power Platform Solution package type",
+      "options": [
+        "Unmanaged",
+        "Managed",
+        "Both"
+      ],
+      "default": "Unmanaged"
+    },
+    {
+      "type": "pickString",
+      "id": "PowerPlatformSolutionUniqueName",
+      "description": "Power Platform Solution",
+      "options": [
+        "PowerPlatformCustomDelegationBase",
+        "PowerPlatformCustomDelegation",
+      ]
+    },
+    {
+      "type": "pickString",
+      "id": "PowerPlatformTestSolutionUniqueName",
+      "description": "Power Platform Solution",
+      "options": [
+        "PowerPlatformCustomDelegationTest",
+      ],
+      "default": "PowerPlatformCustomDelegationTest"
     }
   ]
 }

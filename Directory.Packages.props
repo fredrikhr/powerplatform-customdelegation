@@ -71,7 +71,7 @@
   </ItemGroup>
   <ItemGroup Label="Microsoft Identity">
     <PackageVersion Include="Microsoft.Identity.Client">
-      <Version>4.76.0</Version>
+      <Version>4.92.0</Version>
     </PackageVersion>
     <PackageVersion
       Include="
