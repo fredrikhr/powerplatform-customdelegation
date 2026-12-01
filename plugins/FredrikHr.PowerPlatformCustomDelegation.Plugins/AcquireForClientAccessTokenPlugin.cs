@@ -11,7 +11,6 @@ public sealed class AcquireForClientAccessTokenPlugin()
     internal static class InputParameterNames
     {
         internal const string Application = nameof(Application);
-        internal const string ClientConfiguration = nameof(ClientConfiguration);
         internal const string ClientCredentialsSource = nameof(ClientCredentialsSource);
         internal const string Scopes = nameof(Scopes);
     }
@@ -28,8 +27,7 @@ public sealed class AcquireForClientAccessTokenPlugin()
             info,
             azureUtility,
             InputParameterNames.Application,
-            InputParameterNames.ClientCredentialsSource,
-            InputParameterNames.ClientConfiguration);
+            InputParameterNames.ClientCredentialsSource);
         var context = serviceProvider.Get<IPluginExecutionContext2>();
         ParameterCollection inputs = context.InputParameters;
 

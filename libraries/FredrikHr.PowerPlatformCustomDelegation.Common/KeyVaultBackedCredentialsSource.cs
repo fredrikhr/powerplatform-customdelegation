@@ -6,6 +6,8 @@ using FredrikHr.PowerPlatformCustomDelegation.Entities;
 using FredrikHr.PowerPlatformSdkExtensions.PluginRuntime;
 using FredrikHr.PowerPlatformSdkExtensions.PluginRuntime.Entities;
 
+using Microsoft.Xrm.Sdk.Messages;
+
 namespace FredrikHr.PowerPlatformCustomDelegation.Common;
 
 public sealed class KeyVaultBackedCredentialsSource
@@ -25,7 +27,8 @@ public sealed class KeyVaultBackedCredentialsSource
         ParameterCollection inputs,
         PluginExecutionInformation executionInformation,
         AzureUtility azureUtility,
-        string credsSourceInputParameterName)
+        string credsSourceInputParameterName,
+        EntityReference? credsSourceEntityReference = null)
     {
         _ = inputs ?? throw new ArgumentNullException(nameof(inputs));
         _ = executionInformation ?? throw new ArgumentNullException(nameof(executionInformation));
@@ -49,6 +52,34 @@ public sealed class KeyVaultBackedCredentialsSource
                     credsSourceEntityInput = credsSourceEntityInput.ToEntity<az_keyvaultreference>();
                     break;
             }
+        }
+        if (credsSourceEntityInput is null &&
+            credsSourceEntityReference is not null)
+        {
+            RetrieveRequest credsSourceEntityRequ = new()
+            {
+                Target = credsSourceEntityReference,
+                ColumnSet = credsSourceEntityReference.LogicalName switch
+                {
+                    string n when KeyVaultReference.EntityLogicalName.Equals(n, cmp)
+                    => KeyVaultReference.ColumnSet,
+                    string n when az_keyvaultreference.EntityLogicalName.Equals(n, cmp)
+                    => az_keyvaultreference.ColumnSet,
+                    _ => null,
+                },
+            };
+            var credsSourceEntityResp = (RetrieveResponse)executionInformation
+                .SystemDataverseClient.Execute(credsSourceEntityRequ);
+            credsSourceEntityInput = credsSourceEntityResp.Entity switch
+            {
+                KeyVaultReference e => e,
+                az_keyvaultreference e => e,
+                Entity e when KeyVaultReference.EntityLogicalName.Equals(e.LogicalName, cmp)
+                => e.ToEntity<KeyVaultReference>(),
+                Entity e when az_keyvaultreference.EntityLogicalName.Equals(e.LogicalName, cmp)
+                => e.ToEntity<az_keyvaultreference>(),
+                _ => null,
+            };
         }
 
         EnsureExpandCredentialsSourceEntity(

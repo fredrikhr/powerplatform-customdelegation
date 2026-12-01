@@ -6,6 +6,7 @@ using Microsoft.Identity.Client;
 using FredrikHr.PowerPlatformSdkExtensions.PluginRuntime;
 using FredrikHr.PowerPlatformSdkExtensions.PluginRuntime.Entities;
 using FredrikHr.PowerPlatformCustomDelegation.Entities;
+using Microsoft.Xrm.Sdk.Messages;
 
 namespace FredrikHr.PowerPlatformCustomDelegation.Common;
 
@@ -17,7 +18,6 @@ public sealed class MsalPluginUtility
     private readonly ParameterCollection _inputs;
     private readonly string _applicationInputParameterName;
     private readonly string _credentialsSourceInputParameterName;
-    private readonly string _clientConfigurationInputParameterName;
     private readonly PluginExecutionInformation _executionInformation;
     private readonly AzureUtility _azureUtility;
     private readonly Lazy<bool> _isApplicationSelfRequest;
@@ -29,8 +29,7 @@ public sealed class MsalPluginUtility
         PluginExecutionInformation executionInformation,
         AzureUtility azureUtility,
         string applicationInputParameterName,
-        string credentialsSourceInputParameterName,
-        string clientConfigurationInputParameterName)
+        string credentialsSourceInputParameterName)
     {
         _serviceProvider = serviceProvider;
         var context = serviceProvider.Get<IPluginExecutionContext>();
@@ -40,7 +39,6 @@ public sealed class MsalPluginUtility
         _inputs = context.InputParameters;
         _applicationInputParameterName = applicationInputParameterName;
         _credentialsSourceInputParameterName = credentialsSourceInputParameterName;
-        _clientConfigurationInputParameterName = clientConfigurationInputParameterName;
 
         _isApplicationSelfRequest = new(EvaluateIsApplicationSelfRequest);
         _isPluginIdentityRequest = new(EvaluateIsApplicationPluginIdentityRequest);
@@ -54,54 +52,6 @@ public sealed class MsalPluginUtility
     public ConfidentialClientApplicationOptions? MsalClientOptions => _msalClientOptions.Value;
     public KeyVaultBackedCredentialsSource? ClientCredentialsSource =>
         ClientCredentialsSourceTask.GetAwaiter().GetResult();
-
-    private void EnsureTranslateClientConfigurationInputParameter()
-    {
-        Entity? credsSourceEntityInput = null;
-        if (_inputs.TryGetValue(
-            _applicationInputParameterName,
-            out Entity? applicationEntityInput
-            ) && applicationEntityInput is not null &&
-            _inputs.TryGetValue(
-            _credentialsSourceInputParameterName,
-            out credsSourceEntityInput
-            ) && credsSourceEntityInput is not null)
-        {
-            return;
-        }
-
-        if (!_inputs.TryGetValue(
-            _clientConfigurationInputParameterName,
-            out EntityReference? configEntityReference
-            ) || configEntityReference is null)
-        {
-            return;
-        }
-        var configEntity = _executionInformation.SystemDataverseClient
-            .GetByEntityReference<msal_confidentialclientconfiguration>(
-                configEntityReference, msal_confidentialclientconfiguration.ColumnSet);
-        if (configEntity is null)
-        {
-            return;
-        }
-
-        if (applicationEntityInput is null &&
-            configEntity.msal_clientinfoid is EntityReference applicationEntityReference)
-        {
-            applicationEntityInput = new Entity(
-                applicationEntityReference.LogicalName,
-                applicationEntityReference.Id);
-            _inputs[_applicationInputParameterName] = applicationEntityInput;
-        }
-        if (credsSourceEntityInput is null &&
-            configEntity.msal_clientcredentialsid is EntityReference credsSourceEntityReference)
-        {
-            credsSourceEntityInput = new Entity(
-                credsSourceEntityReference.LogicalName,
-                credsSourceEntityReference.Id);
-            _inputs[_credentialsSourceInputParameterName] = credsSourceEntityInput;
-        }
-    }
 
     public ConfidentialClientApplicationBuilder CreateMsalClientBuilder()
     {
@@ -174,8 +124,6 @@ public sealed class MsalPluginUtility
         Uri idpInstanceUri = idpAuthorityInfo.AzureAuthorityHost;
         string idpInstanceUrl = idpInstanceUri.ToString();
 
-        EnsureTranslateClientConfigurationInputParameter();
-
         if (_inputs.TryGetValue(
             _applicationInputParameterName,
             out Entity? applicationEntityInput) &&
@@ -208,6 +156,11 @@ public sealed class MsalPluginUtility
                 && applicationEntityInput is not oauth2_clientidreference:
                     applicationEntityInput = applicationEntityInput.ToEntity<oauth2_clientidreference>();
                     break;
+                case string n
+                when msal_confidentialclientconfiguration.EntityLogicalName.Equals(n, cmp)
+                && applicationEntityInput is not msal_confidentialclientconfiguration:
+                    applicationEntityInput = applicationEntityInput.ToEntity<msal_confidentialclientconfiguration>();
+                    break;
             }
         }
         if (applicationEntityInput is null &&
@@ -226,6 +179,7 @@ public sealed class MsalPluginUtility
             ApplicationUser au => ConstructFromApplicationUser(au),
             entra_serviceprincipalreference spnRef => ConstructFromEntraServicePrincipalReference(spnRef),
             oauth2_clientidreference oauth2Ref => ConstructFromOAuthClientIdReference(oauth2Ref),
+            msal_confidentialclientconfiguration config => ConstructFromMsalConfidentialClientConfiguration(config),
             _ => null,
         };
 
@@ -352,6 +306,51 @@ public sealed class MsalPluginUtility
             };
             return opts;
         }
+
+        ConfidentialClientApplicationOptions ConstructFromMsalConfidentialClientConfiguration(
+            msal_confidentialclientconfiguration config)
+        {
+            if (config is not { msal_clientinfoid: EntityReference clientInfoRef })
+            {
+                throw new InvalidPluginExecutionException(
+                    httpStatus: PluginHttpStatusCode.BadRequest,
+                    message: $"Entity '{msal_confidentialclientconfiguration.EntityLogicalName}' specified for {_applicationInputParameterName}, but its MSAL Client Info reference is missing.");
+            }
+            RetrieveRequest clientInfoRequ = new() { Target = clientInfoRef };
+            RetrieveResponse clientInfoResp;
+            switch (clientInfoRef.LogicalName)
+            {
+                case string n
+                when entra_serviceprincipalreference.EntityLogicalName.Equals(n, cmp):
+                    clientInfoRequ.ColumnSet = entra_serviceprincipalreference.ColumnSet;
+                    clientInfoResp = (RetrieveResponse)
+                        _executionInformation.SystemDataverseClient
+                        .Execute(clientInfoRequ);
+                    entra_serviceprincipalreference clientInfoSpnEntity = clientInfoResp.Entity switch
+                    {
+                        entra_serviceprincipalreference e => e,
+                        Entity e => e.ToEntity<entra_serviceprincipalreference>(),
+                    };
+                    config.msal_confidentialclientconfiguration_clientinfo_entra_serviceprincipalreference = clientInfoSpnEntity;
+                    return ConstructFromEntraServicePrincipalReference(clientInfoSpnEntity);
+                case string n
+                when oauth2_clientidreference.EntityLogicalName.Equals(n, cmp):
+                    clientInfoRequ.ColumnSet = oauth2_clientidreference.ColumnSet;
+                    clientInfoResp = (RetrieveResponse)
+                        _executionInformation.SystemDataverseClient
+                        .Execute(clientInfoRequ);
+                    oauth2_clientidreference clientInfoOAuthEntity = clientInfoResp.Entity switch
+                    {
+                        oauth2_clientidreference e => e,
+                        Entity e => e.ToEntity<oauth2_clientidreference>(),
+                    };
+                    config.msal_confidentialclientconfiguration_clientinfo_oauth2_clientidreference = clientInfoOAuthEntity;
+                    return ConstructFromOAuthClientIdReference(clientInfoOAuthEntity);
+            }
+            throw new InvalidPluginExecutionException(
+                httpStatus: PluginHttpStatusCode.NotFound,
+                message: $"Entity '{msal_confidentialclientconfiguration.EntityLogicalName}' specified for {_applicationInputParameterName}, but plugin execution was unable to determine the MSAL Client Information from the specified entity.");
+        }
     }
 
     private static void EnsureExpandApplicationEntity(
@@ -379,6 +378,10 @@ public sealed class MsalPluginUtility
             case oauth2_clientidreference oauth2Ref
             when IsOauth2ClientIdReferenceExandable(oauth2Ref):
                 applicationEntityInput = RetrieveEntity(dataverseClient, oauth2Ref, oauth2Ref.oauth2_clientidreferenceId, oauth2_clientidreference.ColumnSet);
+                break;
+            case msal_confidentialclientconfiguration config
+            when IsMsalConfidentialClientConfigurationExpandable(config):
+                applicationEntityInput = RetrieveEntity(dataverseClient, config, config.msal_confidentialclientconfigurationId, msal_confidentialclientconfiguration.ColumnSet);
                 break;
         }
 
@@ -412,6 +415,13 @@ public sealed class MsalPluginUtility
         {
             return oauth2Ref.oauth2_clientidreferenceId.HasValue &&
                 string.IsNullOrEmpty(oauth2Ref.oauth2_clientid);
+        }
+
+        static bool IsMsalConfidentialClientConfigurationExpandable(
+            msal_confidentialclientconfiguration config)
+        {
+            return config.msal_confidentialclientconfigurationId.HasValue &&
+                config.msal_clientinfoid is null;
         }
 
         static T RetrieveEntity<T>(
@@ -485,11 +495,17 @@ public sealed class MsalPluginUtility
         // might set Client Credentials Source inputs during evaluation
         _ = MsalClientOptions;
 
+        _ = _inputs.TryGetValue(_applicationInputParameterName,
+            out Entity? configEntityBase);
+        msal_confidentialclientconfiguration? configEntity =
+            configEntityBase as msal_confidentialclientconfiguration;
+
         return KeyVaultBackedCredentialsSource.FromParameterCollectionAsync(
             _inputs,
             _executionInformation,
             _azureUtility,
-            _credentialsSourceInputParameterName);
+            _credentialsSourceInputParameterName,
+            configEntity?.msal_clientcredentialsid);
     }
 
     public void EnsureMsalConfidentialClientIsAuthorized(

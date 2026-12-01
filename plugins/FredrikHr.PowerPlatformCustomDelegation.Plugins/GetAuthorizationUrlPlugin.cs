@@ -27,7 +27,6 @@ public class GetAuthorizationUrlPlugin() : PluginBase(), IPlugin
     internal static class InputParameterNames
     {
         internal const string Application = nameof(Application);
-        internal const string ClientConfiguration = nameof(ClientConfiguration);
         internal const string ClientCredentialsSource = nameof(ClientCredentialsSource);
         internal const string LoginHint = nameof(LoginHint);
         internal const string Prompt = nameof(Prompt);
@@ -86,8 +85,7 @@ public class GetAuthorizationUrlPlugin() : PluginBase(), IPlugin
             info,
             azureUtility,
             InputParameterNames.Application,
-            InputParameterNames.ClientCredentialsSource,
-            InputParameterNames.ClientConfiguration);
+            InputParameterNames.ClientCredentialsSource);
 
         ParameterCollection inputs = context.InputParameters;
         ParameterCollection outputs = context.OutputParameters;
@@ -230,18 +228,18 @@ public class GetAuthorizationUrlPlugin() : PluginBase(), IPlugin
 
         string stateQueryParam = JwtHandler.CreateToken(stateJwtDesc);
         outputs[OutputParameterNames.State] = stateQueryParam;
-        Dictionary<string, string> msalExtraParams = new(StringComparer.OrdinalIgnoreCase)
+        Dictionary<string, (string value, bool includeInCacheKey)> msalExtraParams = new(StringComparer.OrdinalIgnoreCase)
         {
-            { "state", stateQueryParam },
-            { "code_challenge", pkceCodeChallenge },
-            { "code_challenge_method", "S256" },
+            { "state", (stateQueryParam, default) },
+            { "code_challenge", (pkceCodeChallenge, default) },
+            { "code_challenge_method", ("S256", default) },
         };
         if (inputs.TryGetValue(
             InputParameterNames.ResponseMode,
             out string responseMode) &&
             !string.IsNullOrEmpty(responseMode))
         {
-            msalExtraParams["response_mode"] = responseMode;
+            msalExtraParams["response_mode"] = (responseMode, default);
         }
         if (!inputs.TryGetValue(
             InputParameterNames.IncludeIdToken,
@@ -263,7 +261,7 @@ public class GetAuthorizationUrlPlugin() : PluginBase(), IPlugin
                 nonceValue = Base64UrlEncoder.Encode(nonceBytes);
             }
 
-            msalExtraParams["nonce"] = nonceValue;
+            msalExtraParams["nonce"] = (nonceValue, default);
             outputs[OutputParameterNames.NonceParameter] = nonceValue;
 
             if (!scopes.Contains("openid", StringComparer.Ordinal))

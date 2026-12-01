@@ -160,12 +160,6 @@
         <Required type="ManagedIdentity" solution="PowerPlatformCustomDelegationBase (1.0.0)" id="{1304a7e4-ed28-f011-8c4d-7c1e5226ec1f}" />
         <Dependent type="PluginPackage" displayName="pwrplatf_CustomDelegationPlugins" id.uniquename="pwrplatf_CustomDelegationPlugins" />
       </MissingDependency>
-      <MissingDependency>
-        <Required type="SettingDefinition" displayName="AppChannel" solution="msdyn_AppFrameworkInfraExtensions (1.0.0.28)" id.uniquename="AppChannel">
-          <package appName="PowerAppsAppFramework Package" version="1.0.0.30">PowerAppsAppFramework_Anchor (1.0.0.30)</package>
-        </Required>
-        <Dependent type="AppSetting" displayName="parentappmoduleid.uniquename=msal_ConfidentialClientManagement,settingdefinitionid.uniquename=AppChannel" id.parentappmoduleid.uniquename="msal_ConfidentialClientManagement" id.settingdefinitionid.uniquename="AppChannel" />
-      </MissingDependency>
     </MissingDependencies>
   </SolutionManifest>
 </ImportExportXml>
