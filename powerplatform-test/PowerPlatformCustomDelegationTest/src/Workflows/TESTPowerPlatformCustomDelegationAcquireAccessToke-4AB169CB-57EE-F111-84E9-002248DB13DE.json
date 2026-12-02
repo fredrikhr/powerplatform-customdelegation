@@ -1,0 +1,164 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "dataverse": {
+        "impersonation": {
+          "source": "invoker"
+        },
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "test_fredrikhr_customdelegation_dataverse"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "TEST | Power Platform Custom Delegation | App ID (test_fredrikhr_customdelegation_appid)": {
+          "defaultValue": "6a7576eb-e377-4b0e-995b-f79de45e8d59",
+          "type": "String",
+          "metadata": {
+            "schemaName": "test_fredrikhr_customdelegation_appid",
+            "description": "App ID (aka. Client ID) for testing Federated Credentials Service Principal Access Token Acquisition"
+          }
+        },
+        "TEST | Power Platform Custom Delegation | Key Vault Secret Name (test_fredrikhr_customdelegation_keyvaultsecretname)": {
+          "defaultValue": "Fredriksperiment-ClientSecret",
+          "type": "String",
+          "metadata": {
+            "schemaName": "test_fredrikhr_customdelegation_keyvaultsecretname",
+            "description": "Object Name of a Key Vault Secret containing the Client secret for Service Principal Access Token Acquisition"
+          }
+        },
+        "TEST | Power Platform Custom Delegation | Key Vault URI (test_fredrikhr_customdelegation_keyvaulturi)": {
+          "defaultValue": "https://frh-01.vault.azure.net/",
+          "type": "String",
+          "metadata": {
+            "schemaName": "test_fredrikhr_customdelegation_keyvaulturi",
+            "description": "Key Vault URI containing credentials for Service Principal Access Token Acquisition"
+          }
+        }
+      },
+      "triggers": {
+        "manual": {
+          "type": "Request",
+          "kind": "Button",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        }
+      },
+      "actions": {
+        "Lookup_SystemUser_Entity": {
+          "runAfter": {},
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "entityName": "systemusers",
+              "$select": "systemuserid,applicationid,azureactivedirectoryobjectid",
+              "$filter": "applicationid eq '@{parameters('TEST | Power Platform Custom Delegation | App ID (test_fredrikhr_customdelegation_appid)')}'",
+              "$top": 1,
+              "x-ms-odata-metadata-full": true
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "connectionName": "dataverse"
+            }
+          }
+        },
+        "Power_Automate_Authorization_Grant_(Inline_Entity)": {
+          "runAfter": {
+            "Lookup_SystemUser_Entity": [
+              "Succeeded"
+            ]
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "actionName": "pwrplatf_AcquireAccessTokenForApplication",
+              "item/Application": {
+                "@@odata.type": "Microsoft.Dynamics.CRM.systemuser",
+                "applicationid": "@first(body('Lookup_SystemUser_Entity')['value'])['applicationid']"
+              },
+              "item/ClientCredentialsSource": {
+                "@@odata.type": "Microsoft.Dynamics.CRM.keyvaultreference",
+                "keytype": 0,
+                "keyvaulturi": "@parameters('TEST | Power Platform Custom Delegation | Key Vault URI (test_fredrikhr_customdelegation_keyvaulturi)')",
+                "keyname": "@parameters('TEST | Power Platform Custom Delegation | Key Vault Secret Name (test_fredrikhr_customdelegation_keyvaultsecretname)')"
+              },
+              "item/Scopes": [
+                "https://service.flow.microsoft.com/.default"
+              ]
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "operationId": "PerformUnboundAction",
+              "connectionName": "dataverse"
+            }
+          },
+          "runtimeConfiguration": {
+            "secureData": {
+              "properties": [
+                "outputs"
+              ]
+            }
+          }
+        },
+        "Power_Automate_Authorization_Grant_(Entity_reference)": {
+          "runAfter": {
+            "Lookup_SystemUser_Entity": [
+              "Succeeded"
+            ]
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "actionName": "pwrplatf_AcquireAccessTokenForApplication",
+              "item/Application": "/systemusers(@{first(body('Lookup_SystemUser_Entity')['value'])['systemuserid']})",
+              "item/ClientCredentialsSource": {
+                "@@odata.type": "Microsoft.Dynamics.CRM.keyvaultreference",
+                "keytype": 0,
+                "keyvaulturi": "@parameters('TEST | Power Platform Custom Delegation | Key Vault URI (test_fredrikhr_customdelegation_keyvaulturi)')",
+                "keyname": "@parameters('TEST | Power Platform Custom Delegation | Key Vault Secret Name (test_fredrikhr_customdelegation_keyvaultsecretname)')"
+              },
+              "item/Scopes": [
+                "https://service.flow.microsoft.com/.default"
+              ]
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "operationId": "PerformUnboundAction",
+              "connectionName": "dataverse"
+            }
+          },
+          "runtimeConfiguration": {
+            "secureData": {
+              "properties": [
+                "outputs"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}
