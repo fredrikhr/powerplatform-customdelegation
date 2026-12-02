@@ -1,0 +1,14 @@
+<customapirequestparameter uniquename="AgentBlueprint">
+  <description default="Entity object specifying the Agent Blueprint Identity. Entity ID can be omitted if all required attributes are supplied.">
+    <label description="Entity object specifying the Agent Blueprint Identity. Entity ID can be omitted if all required attributes are supplied." languagecode="1033" />
+    <label description="Entity objekt som angir identiteten for Agent Blueprint. Entity ID er ikke påkrevd dersom alle påkrevde attributter suppleres." languagecode="1044" />
+  </description>
+  <displayname default="Agent Identity Blueprint">
+    <label description="Agent Identity Blueprint" languagecode="1033" />
+    <label description="Agent Identity Blueprint" languagecode="1044" />
+  </displayname>
+  <iscustomizable>1</iscustomizable>
+  <isoptional>1</isoptional>
+  <name>AgentBlueprint</name>
+  <type>3</type>
+</customapirequestparameter>

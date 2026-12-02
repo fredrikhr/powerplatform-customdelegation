@@ -1,0 +1,14 @@
+<customapirequestparameter uniquename="AgentUserAccount">
+  <description default="Entity object specifying the Agent User Account. Entity ID can be omitted if all required attributes are supplied.">
+    <label description="Entity object specifying the Agent User Account. Entity ID can be omitted if all required attributes are supplied." languagecode="1033" />
+    <label description="Entity objekt som angir identiteten til brukerkontoen for Agenten. Entity ID er ikke påkrevd dersom alle påkrevde attributter suppleres." languagecode="1044" />
+  </description>
+  <displayname default="Agent User Account">
+    <label description="Agent User Account" languagecode="1033" />
+    <label description="Agent Brukerkonto" languagecode="1044" />
+  </displayname>
+  <iscustomizable>1</iscustomizable>
+  <isoptional>1</isoptional>
+  <name>AgentUserAccount</name>
+  <type>3</type>
+</customapirequestparameter>

@@ -1,0 +1,20 @@
+<customapi uniquename="pwrplatf_AcquireAccessTokenForEntraAgentId">
+  <allowedcustomprocessingsteptype>0</allowedcustomprocessingsteptype>
+  <bindingtype>0</bindingtype>
+  <description default="Acquires an access token for the specified Entra Agent Identity or its agentic user account">
+    <label description="Acquires an access token for the specified Entra Agent Identity or its agentic user account" languagecode="1033" />
+    <label description="Ber om utstedelse for et access token for agngitt Entra Agent Identity eller agentens brukerkonto" languagecode="1044" />
+  </description>
+  <displayname default="Acquire Access Token for Entra Agent ID or Agent User Account">
+    <label description="Acquire Access Token for Entra Agent ID or Agent User Account" languagecode="1033" />
+    <label description="Forespørsel etter Access Token for Entra Agent ID eller agentisk brukerkonto" languagecode="1044" />
+  </displayname>
+  <iscustomizable>1</iscustomizable>
+  <isfunction>0</isfunction>
+  <isprivate>0</isprivate>
+  <name>Acquire Access Token for Entra Agent ID</name>
+  <plugintypeid>
+    <plugintypeexportkey>7A2653DB78B6486A2868D2E2F56574A742F749ED37DF03E307052AE567875EFF</plugintypeexportkey>
+  </plugintypeid>
+  <workflowsdkstepenabled>0</workflowsdkstepenabled>
+</customapi>

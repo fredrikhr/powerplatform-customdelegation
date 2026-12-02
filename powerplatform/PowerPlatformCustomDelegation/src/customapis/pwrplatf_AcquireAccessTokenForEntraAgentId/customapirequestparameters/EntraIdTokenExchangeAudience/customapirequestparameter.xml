@@ -1,0 +1,14 @@
+<customapirequestparameter uniquename="EntraIdTokenExchangeAudience">
+  <description default="The token exchange audience for Entra ID Federated Credentials. Default audience if omitted: api://AzureADTokenExchange">
+    <label description="The token exchange audience for Entra ID Federated Credentials. Default audience if omitted: api://AzureADTokenExchange" languagecode="1033" />
+    <label description="Token exchange audience for Entra ID Federated Credentials. Standardverdi: api://AzureADTokenExchange" languagecode="1044" />
+  </description>
+  <displayname default="Entra ID Token Exchange Audience">
+    <label description="Entra ID Token Exchange Audience" languagecode="1033" />
+    <label description="Entra ID Token Exchange Audience" languagecode="1044" />
+  </displayname>
+  <iscustomizable>1</iscustomizable>
+  <isoptional>1</isoptional>
+  <name>EntraIdTokenExchangeAudience</name>
+  <type>10</type>
+</customapirequestparameter>
